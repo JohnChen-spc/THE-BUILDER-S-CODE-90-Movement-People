@@ -18,18 +18,19 @@
             --green-light: #38B06D;      
             --green-glow: rgba(44, 158, 94, 0.35); /* 增强发光效果 */
             --cta-color: #2582B8;
-            --cta-glow: rgba(37, 130, 184, 0.25);
+            --cta-glow: rgba(255, 255, 255, 0.15);
             --text-main: #F9FBFD;        
             --text-sub: #CDD6E4;         
             --text-muted: #8290AA;       
             --space-xs: 8px;
             --space-sm: 16px;
-            --space-md: 24px;
-            --space-lg: 40px;
+            --space-md: 20px; /* 微调间距单位，更精致 */
+            --space-lg: 32px; /* 调小大间距，更紧凑 */
             --space-xl: 60px;
-            --border-radius: 12px; /* 统一圆角 */
-            --shadow-soft: 0 8px 32px rgba(0,0,0,0.12);
-            --shadow-hard: 0 12px 40px rgba(0,0,0,0.18);
+            --border-radius: 16px; /* 更大圆角，更现代高级 */
+            --shadow-soft: 0 8px 24px rgba(0,0,0,0.1); /* 更柔和阴影 */
+            --shadow-hard: 0 8px 32px rgba(0,0,0,0.15); /* 更精致的硬阴影 */
+            --border-light: 1px solid rgba(255, 255, 255, 0.06); /* 更细的边框 */
         }
 
         * {
@@ -137,7 +138,7 @@
             transition: all 0.5s ease;
             backdrop-filter: blur(12px);
             box-shadow: 0 5px 40px rgba(0,0,0,0.18);
-            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            border-bottom: var(--border-light);
         }
 
         header.scroll {
@@ -314,12 +315,12 @@
             max-width: 900px; /* 同步加宽 */
             margin: 0 auto var(--space-lg);
             text-align: left;
-            font-size: 18px;
-            line-height: 2.1;
+            font-size: 17px; /* 调小字体，更精致 */
+            line-height: 2.0; /* 收紧行高 */
             background-color: rgba(18, 28, 48, 0.4);
             backdrop-filter: blur(8px);
             padding: var(--space-lg);
-            border: 1px solid rgba(255, 255, 255, 0.08);
+            border: var(--border-light);
             border-radius: var(--border-radius);
             box-shadow: var(--shadow-soft);
             animation: fadeInUp 1.8s ease-out;
@@ -341,22 +342,22 @@
         .welcome-text strong {
             color: var(--green-main);
             font-weight: 800;
-            font-size: 19px;
+            font-size: 18px;
             text-shadow: 0 0 10px var(--green-glow);
         }
 
-        /* 今日任务板块样式升级 - 向两侧拓宽 */
+        /* 今日任务板块 - 高级感优化 */
         .today-task {
-            max-width: 950px; /* 大幅加宽：从800px → 950px，接近视频宽度 */
-            width: 100%; /* 确保在小屏幕上占满宽度 */
+            max-width: 880px; /* 适度收窄，更精致 */
+            width: 100%;
             margin: 0 auto var(--space-lg);
             text-align: left;
-            font-size: 20px;
-            line-height: 2.2;
-            background-color: rgba(10, 17, 33, 0.85);
-            backdrop-filter: blur(12px);
-            padding: var(--space-lg); /* 保持原有内边距，不增加上下高度 */
-            border: 1px solid rgba(255, 255, 255, 0.08);
+            font-size: 17px; /* 核心调小：从20px→17px */
+            line-height: 2.0; /* 更紧凑的行高 */
+            background-color: rgba(10, 17, 33, 0.9); /* 更高不透明度，更高级 */
+            backdrop-filter: blur(16px); /* 更强模糊，更现代 */
+            padding: var(--space-lg); 
+            border: var(--border-light);
             border-radius: var(--border-radius);
             box-shadow: var(--shadow-hard);
             animation: fadeInUp 1.9s ease-out;
@@ -372,166 +373,181 @@
             left: 0;
             width: 100%;
             height: 100%;
-            background: linear-gradient(135deg, rgba(44, 158, 94, 0.05) 0%, rgba(26, 167, 155, 0.03) 100%);
+            background: linear-gradient(135deg, rgba(44, 158, 94, 0.04) 0%, rgba(26, 167, 155, 0.03) 100%);
             pointer-events: none;
         }
 
-        /* 任务板块顶部装饰条 */
+        /* 任务板块顶部装饰条 - 更细更精致 */
         .today-task::after {
             content: '';
             position: absolute;
             top: 0;
             left: 0;
             width: 100%;
-            height: 4px;
+            height: 3px; /* 更细的装饰条 */
             background: linear-gradient(90deg, var(--green-dark), var(--green-main), #1AA79B);
             border-radius: var(--border-radius) var(--border-radius) 0 0;
         }
 
+        /* ========== 核心优化：今日任务标题 - 更小更精致 ========== */
         .today-task h3 {
-            font-size: 28px;
+            font-size: 18px; /* 再次调小：从22px→18px */
             color: var(--text-main);
-            font-weight: 800;
-            margin-bottom: var(--space-lg);
-            letter-spacing: 0.5px;
+            font-weight: 700; /* 降低字重，更柔和 */
+            margin-bottom: var(--space-sm); /* 更小间距：从md→sm */
+            letter-spacing: 0.3px; /* 更小字间距 */
             display: flex;
             align-items: center;
-            gap: 15px;
-            padding-bottom: 15px;
-            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            gap: 10px; /* 更小间距 */
+            padding-bottom: 10px; /* 更小下间距 */
+            border-bottom: var(--border-light); /* 更细边框 */
+            text-transform: uppercase; /* 大写，增加高级感 */
         }
 
         .today-task h3::before {
             content: '';
             display: inline-block;
-            width: 5px;
-            height: 25px;
+            width: 3px; /* 更细的装饰条 */
+            height: 18px; /* 更短的装饰条 */
             background-color: var(--green-main);
             border-radius: 3px;
-            box-shadow: 0 0 10px var(--green-glow);
+            box-shadow: 0 0 6px var(--green-glow); /* 更柔和的发光 */
         }
 
+        /* 任务子标题 - 更小更精致 */
         .today-task .task-title {
             color: var(--green-light);
-            font-weight: 800;
-            font-size: 24px;
-            margin: var(--space-lg) 0 var(--space-md) 0;
-            letter-spacing: 0.3px;
+            font-weight: 700; /* 降低字重 */
+            font-size: 18px; /* 调小：从22px→18px */
+            margin: var(--space-sm) 0; /* 更小间距 */
+            letter-spacing: 0.2px;
         }
 
+        /* 任务目的/方法 - 更精致 */
         .today-task .task-purpose,
         .today-task .task-method {
-            margin-bottom: var(--space-lg);
-            padding: var(--space-md) var(--space-lg);
-            background-color: rgba(18, 28, 48, 0.4);
-            border-radius: 10px;
-            border-left: 3px solid var(--green-main);
+            margin-bottom: var(--space-sm); /* 更小间距 */
+            padding: var(--space-sm) var(--space-md); /* 更小内边距 */
+            background-color: rgba(18, 28, 48, 0.3); /* 更透明，更高级 */
+            border-radius: 8px; /* 更小圆角 */
+            border-left: 2px solid var(--green-main); /* 更细的左侧边框 */
         }
 
         .today-task .task-purpose strong,
         .today-task .task-method strong {
             color: var(--green-light);
-            font-weight: 800;
-            font-size: 22px;
+            font-weight: 700; /* 降低字重 */
+            font-size: 17px; /* 调小：从20px→17px */
         }
 
-        /* ========== 核心优化：三大模块列表高级样式 ========== */
+        /* ========== 核心优化：三大模块列表 - 更精致的卡片 ========== */
         .today-task .module-list {
-            margin: var(--space-lg) 0;
+            margin: var(--space-sm) 0; /* 更小间距 */
             padding: 0;
             list-style: none;
-            display: grid; /* 网格布局更规整 */
-            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-            gap: var(--space-md);
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); /* 更小的最小宽度 */
+            gap: var(--space-sm); /* 更小间距 */
         }
 
         .today-task .module-list li {
-            padding: var(--space-md);
-            background-color: rgba(7, 12, 25, 0.6);
-            border: 1px solid rgba(44, 158, 94, 0.15);
-            border-radius: 8px;
+            padding: var(--space-sm); /* 更小内边距 */
+            background-color: rgba(7, 12, 25, 0.7); /* 更透明 */
+            border: var(--border-light);
+            border-radius: 8px; /* 更小圆角 */
             position: relative;
-            transition: all 0.3s ease;
+            transition: all 0.4s ease; /* 更慢的过渡，更高级 */
             overflow: hidden;
         }
 
-        /* 模块项悬停效果 */
+        /* 模块项悬停效果 - 更细腻 */
         .today-task .module-list li:hover {
-            transform: translateY(-3px);
-            border-color: rgba(44, 158, 94, 0.3);
-            box-shadow: 0 8px 20px rgba(0,0,0,0.2), 0 0 15px var(--green-glow);
+            transform: translateY(-2px); /* 更小的上浮 */
+            border-color: rgba(44, 158, 94, 0.2); /* 更淡的边框 */
+            box-shadow: 0 6px 16px rgba(0,0,0,0.15), 0 0 10px var(--green-glow); /* 更柔和的阴影 */
         }
 
-        /* 模块项左侧装饰线 */
+        /* 模块项左侧装饰线 - 更细 */
         .today-task .module-list li::before {
             content: '';
             position: absolute;
             left: 0;
             top: 0;
             height: 100%;
-            width: 3px;
+            width: 2px; /* 更细的装饰线 */
             background: linear-gradient(to bottom, var(--green-dark), var(--green-main), var(--green-light));
-            border-radius: 3px 0 0 3px;
+            border-radius: 2px 0 0 2px;
         }
 
-        /* 中文模块名 */
+        /* 中文模块名 - 更小 */
         .today-task .module-list li .cn-name {
             color: var(--text-main);
-            font-size: 22px;
-            font-weight: 800;
-            letter-spacing: 0.5px;
+            font-size: 17px; /* 调小：从20px→17px */
+            font-weight: 700; /* 降低字重 */
+            letter-spacing: 0.3px;
             display: block;
-            margin-bottom: 8px;
+            margin-bottom: 6px; /* 更小间距 */
         }
 
-        /* 英文模块名 */
+        /* 英文模块名 - 更小更精致 */
         .today-task .module-list li .en-name {
             color: var(--green-main);
-            font-size: 16px;
+            font-size: 13px; /* 调小：从15px→13px */
             font-weight: 600;
             text-transform: uppercase;
-            letter-spacing: 1px;
-            opacity: 0.8;
+            letter-spacing: 0.8px; /* 更小间距 */
+            opacity: 0.75; /* 更低透明度 */
             display: block;
-            text-shadow: 0 0 8px var(--green-glow);
+            text-shadow: 0 0 6px var(--green-glow); /* 更柔和的发光 */
         }
 
+        /* 笔记任务 - 更精致 */
         .today-task .note-task {
-            padding: var(--space-lg);
-            background-color: rgba(44, 158, 94, 0.05);
-            border-radius: 10px;
-            border: 1px solid rgba(44, 158, 94, 0.1);
-            margin-top: var(--space-lg);
-            display: flex; /* 横向排列两个问题 */
+            padding: var(--space-sm); /* 更小内边距 */
+            background-color: rgba(44, 158, 94, 0.04); /* 更淡的背景 */
+            border-radius: 8px; /* 更小圆角 */
+            border: var(--border-light);
+            margin-top: var(--space-sm); /* 更小间距 */
+            display: flex;
             flex-wrap: wrap;
-            gap: var(--space-md);
+            gap: var(--space-sm); /* 更小间距 */
         }
 
         .today-task .note-task p {
-            margin-bottom: 0; /* 移除底部间距 */
-            padding-left: 10px;
-            font-size: 20px;
-            flex: 1; /* 均分宽度 */
-            min-width: 300px; /* 最小宽度 */
+            margin-bottom: 0;
+            padding-left: 8px; /* 更小内边距 */
+            font-size: 16px; /* 调小：从18px→16px */
+            flex: 1;
+            min-width: 280px; /* 更小最小宽度 */
+            position: relative;
+        }
+
+        /* 为笔记问题添加精致的序号 */
+        .today-task .note-task p::before {
+            content: attr(data-number);
+            color: var(--green-main);
+            font-weight: 700;
+            margin-right: 6px;
+            opacity: 0.8;
         }
 
         .video-container {
             width: 100%;
-            max-width: 950px;
+            max-width: 880px; /* 与任务板块宽度一致，更协调 */
             margin: 0 auto var(--space-lg);
             border-radius: var(--border-radius);
             overflow: hidden;
-            box-shadow: 0 0 30px var(--green-glow), 0 15px 40px rgba(0,0,0,0.3);
+            box-shadow: 0 0 24px var(--green-glow), 0 12px 32px rgba(0,0,0,0.25); /* 更精致的阴影 */
             transform: translateY(0);
             transition: transform 0.6s ease, box-shadow 0.6s ease;
             animation: fadeInUp 2s ease-out;
             background-color: var(--bg-tertiary);
-            border: 1px solid rgba(44, 158, 94, 0.1);
+            border: var(--border-light);
         }
 
         .video-container:hover {
-            transform: translateY(-6px);
-            box-shadow: 0 15px 50px rgba(44, 158, 94, 0.25), 0 20px 60px rgba(0,0,0,0.4);
+            transform: translateY(-4px); /* 更小的上浮 */
+            box-shadow: 0 12px 40px rgba(44, 158, 94, 0.2), 0 16px 48px rgba(0,0,0,0.3); /* 更精致的hover阴影 */
         }
 
         .video-iframe {
@@ -598,51 +614,50 @@
 
         .btn {
             display: inline-block;
-            padding: 14px 40px;
+            padding: 12px 36px; /* 更小的按钮尺寸，更精致 */
             background-color: var(--green-light);
             color: #09101F !important;
-            font-weight: 800;
+            font-weight: 700; /* 降低字重 */
             text-decoration: none;
             border: none;
             cursor: pointer;
             transition: all 0.5s cubic-bezier(0.25, 1, 0.5, 1);
             text-align: center;
             transform: translateY(0);
-            box-shadow: 0 0 15px var(--green-glow), inset 0 1px 0 rgba(255,255,255,0.2);
+            box-shadow: 0 0 12px var(--green-glow), inset 0 1px 0 rgba(255,255,255,0.2);
             border-radius: var(--border-radius);
             text-transform: uppercase;
-            letter-spacing: 1.2px;
-            font-size: 16px;
+            letter-spacing: 1px; /* 更小字间距 */
+            font-size: 15px; /* 更小字体 */
             position: relative;
             overflow: hidden;
         }
 
         .btn:hover {
             background-color: #40B575;
-            transform: translateY(-3px) scale(1.02);
-            box-shadow: 0 0 25px rgba(44, 158, 94, 0.4);
+            transform: translateY(-2px) scale(1.01); /* 更细腻的hover效果 */
+            box-shadow: 0 0 20px rgba(44, 158, 94, 0.35); /* 更柔和的发光 */
         }
 
         .btn-secondary {
-            /* 换更醒目的颜色：青绿色，和主色区分但更亮眼 */
             background-color: #1AA79B !important;
             color: var(--text-main) !important;
-            box-shadow: 0 0 15px rgba(26, 167, 155, 0.3) !important;
-            border: 1px solid rgba(255,255,255,0.08) !important;
+            box-shadow: 0 0 12px rgba(26, 167, 155, 0.25) !important;
+            border: var(--border-light) !important;
         }
 
         .btn-secondary:hover {
             background-color: #1FC0B2 !important;
-            box-shadow: 0 0 25px rgba(26, 167, 155, 0.5) !important;
+            box-shadow: 0 0 20px rgba(26, 167, 155, 0.4) !important;
         }
 
         .welcome-buttons {
             display: flex;
             justify-content: center;
-            gap: var(--space-lg);
+            gap: var(--space-md); /* 更小间距 */
             flex-wrap: wrap;
             animation: fadeInUp 2.2s ease-out;
-            margin-top: var(--space-sm);
+            margin-top: var(--space-xs); /* 更小间距 */
         }
 
         footer {
@@ -652,33 +667,33 @@
             text-align: center;
             position: relative;
             overflow: hidden;
-            box-shadow: 0 -10px 40px rgba(0,0,0,0.3);
+            box-shadow: 0 -8px 32px rgba(0,0,0,0.25); /* 更精致的阴影 */
             width: 100%;
             margin-top: var(--space-xl);
         }
 
         .footer-quote {
-            font-size: 22px;
+            font-size: 20px; /* 调小字体 */
             color: var(--green-main);
-            font-weight: 800;
-            margin-bottom: var(--space-md);
-            max-width: 850px;
+            font-weight: 700; /* 降低字重 */
+            margin-bottom: var(--space-sm); /* 更小间距 */
+            max-width: 800px; /* 适度收窄 */
             margin-left: auto;
             margin-right: auto;
-            text-shadow: 0 0 12px var(--green-glow);
-            line-height: 2.1;
-            letter-spacing: 0.5px;
+            text-shadow: 0 0 10px var(--green-glow); /* 更柔和的发光 */
+            line-height: 2.0; /* 更紧凑的行高 */
+            letter-spacing: 0.3px; /* 更小字间距 */
         }
 
         .footer-info {
-            font-size: 16px;
+            font-size: 15px; /* 调小字体 */
             color: var(--text-muted);
-            margin-bottom: var(--space-lg);
-            max-width: 650px;
+            margin-bottom: var(--space-md); /* 更小间距 */
+            max-width: 600px; /* 适度收窄 */
             margin-left: auto;
             margin-right: auto;
-            line-height: 1.9;
-            letter-spacing: 0.3px;
+            line-height: 1.8; /* 更紧凑的行高 */
+            letter-spacing: 0.2px; /* 更小字间距 */
         }
 
         @media (max-width: 768px) {
@@ -686,27 +701,40 @@
             .welcome-title-cn { font-size: 32px; letter-spacing: 4px; }
             .main-title { font-size: 28px; }
             .sub-title { font-size: 18px; }
-            .today-task h3 { font-size: 24px; }
-            .today-task .task-title { font-size: 22px; }
+            
+            /* 移动端今日任务进一步优化 */
             .today-task { 
-                font-size: 18px; 
-                max-width: 100%; /* 移动端占满宽度 */
+                font-size: 16px; 
+                max-width: 100%;
                 padding: var(--space-md);
             }
-            .today-task .task-purpose strong,
-            .today-task .task-method strong { font-size: 20px; }
-            .today-task .note-task strong { font-size: 20px; }
-            .today-task .note-task p { font-size: 18px; min-width: 100%; }
-            .today-task .module-list { 
-                grid-template-columns: 1fr; /* 移动端单列 */
-                gap: var(--space-sm);
+            .today-task h3 { 
+                font-size: 17px; /* 移动端微调 */
+                letter-spacing: 0.2px;
             }
+            .today-task .task-title { font-size: 17px; }
+            .today-task .task-purpose strong,
+            .today-task .task-method strong { font-size: 16px; }
+            .today-task .note-task p { 
+                font-size: 15px; 
+                min-width: 100%; 
+            }
+            .today-task .module-list { 
+                grid-template-columns: 1fr;
+                gap: var(--space-xs);
+            }
+            .today-task .module-list li .cn-name { font-size: 16px; }
+            .today-task .module-list li .en-name { font-size: 12px; }
+            
             .logo-main { font-size: 24px; }
             .welcome-divider { width: 200px; }
             .container { gap: var(--space-md); }
             .welcome-text {
                 padding: var(--space-md);
-                font-size: 17px;
+                font-size: 16px;
+                max-width: 100%;
+            }
+            .video-container {
                 max-width: 100%;
             }
         }
@@ -751,13 +779,13 @@
                 <p>不用追求完美，不用焦虑坚持——<strong>开始，就是一切。</strong></p>
             </div>
 
-            <!-- 今日任务板块 - 向两侧拓宽 -->
+            <!-- 今日任务板块 - 更精致的设计 -->
             <div class="today-task">
                 <h3>今日任务</h3>
                 <div class="task-title">建造前的启动｜Pre-Build Activation：三大模块预热</div>
                 
                 <div class="task-purpose">
-                    <strong>目的：</strong>让你脑里形成三大模块概念，提前进入系统状态
+                    <strong>目的：</strong>锚定三大核心模块认知，提前进入建造者行动状态
                 </div>
                 
                 <div class="task-method">
@@ -781,8 +809,8 @@
                 </div>
                 
                 <div class="note-task">
-                    <p>1. 哪个模块你最期待？为什么？</p>
-                    <p>2. 哪个模块你觉得最困难？为什么？</p>
+                    <p data-number="1.">哪个模块你最期待？为什么？</p>
+                    <p data-number="2.">哪个模块你觉得最困难？为什么？</p>
                 </div>
             </div>
 
