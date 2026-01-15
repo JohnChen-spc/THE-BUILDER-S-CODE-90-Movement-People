@@ -1,0 +1,814 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>建造者法则 | The Builder's Code</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;800;900&family=Noto+Sans+SC:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            /* 背景色：调亮一点，让星星更明显 */
+            --bg-primary: #0A1121;       
+            --bg-secondary: #121C30;     
+            --bg-tertiary: #070C19;      
+            --green-dark: #1D7F48;       
+            --green-main: #2C9E5E;       
+            --green-light: #38B06D;      
+            --green-glow: rgba(44, 158, 94, 0.35); /* 增强发光效果 */
+            --cta-color: #2582B8;
+            --cta-glow: rgba(37, 130, 184, 0.25);
+            --text-main: #F9FBFD;        
+            --text-sub: #CDD6E4;         
+            --text-muted: #8290AA;       
+            --space-xs: 8px;
+            --space-sm: 16px;
+            --space-md: 24px;
+            --space-lg: 40px;
+            --space-xl: 60px;
+            --border-radius: 12px; /* 统一圆角 */
+            --shadow-soft: 0 8px 32px rgba(0,0,0,0.12);
+            --shadow-hard: 0 12px 40px rgba(0,0,0,0.18);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Montserrat', 'Noto Sans SC', sans-serif;
+            scroll-behavior: smooth;
+        }
+
+        body {
+            color: var(--text-main);
+            line-height: 1.8;
+            background-color: var(--bg-primary);
+            animation: bodyFadeIn 2s ease-out;
+            /* 核心修改：增大星点尺寸+提高透明度，星星更明显 */
+            background-image: 
+                /* 第一层：大星点（最明显） */
+                radial-gradient(circle, rgba(255, 255, 255, 0.08) 1.5px, transparent 1.5px),
+                /* 第二层：中星点 */
+                radial-gradient(circle, rgba(255, 255, 255, 0.05) 1px, transparent 1px),
+                /* 第三层：小星点 */
+                radial-gradient(circle, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+                /* 星云微光 */
+                radial-gradient(circle at 10% 10%, rgba(44, 158, 94, 0.1) 0%, transparent 40%),
+                radial-gradient(circle at 90% 90%, rgba(44, 158, 94, 0.08) 0%, transparent 40%);
+            /* 星点尺寸：更小的平铺尺寸=更密集的星星 */
+            background-size: 40px 40px, 80px 80px, 120px 120px, cover, cover;
+            background-attachment: fixed;
+            position: relative;
+        }
+
+        /* 动态星星：替换random()为固定位置，保证兼容性 */
+        body::after {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: 
+                radial-gradient(circle at 10% 20%, rgba(255, 255, 255, 0.1) 1.5px, transparent 1.5px),
+                radial-gradient(circle at 30% 70%, rgba(255, 255, 255, 0.08) 1px, transparent 1px),
+                radial-gradient(circle at 60% 40%, rgba(255, 255, 255, 0.07) 1px, transparent 1px),
+                radial-gradient(circle at 80% 80%, rgba(255, 255, 255, 0.09) 1.5px, transparent 1.5px);
+            background-size: 150px 150px;
+            pointer-events: none;
+            z-index: 0;
+            animation: starTwinkle 6s infinite ease-in-out;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(45deg, transparent 30%, rgba(44, 158, 94, 0.05) 50%, transparent 70%);
+            pointer-events: none;
+            z-index: 0;
+            animation: cosmicFlow 12s ease-in-out infinite alternate;
+        }
+
+        /* 星星闪烁动画：更明显的明暗变化 */
+        @keyframes starTwinkle {
+            0%, 100% { opacity: 0.4; }
+            50% { opacity: 1; }
+        }
+
+        @keyframes cosmicFlow {
+            0% { opacity: 0.4; transform: translateX(-15px) translateY(-15px); }
+            100% { opacity: 0.8; transform: translateX(15px) translateY(15px); }
+        }
+
+        @keyframes bodyFadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 var(--space-md);
+            position: relative;
+            z-index: 1;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            gap: var(--space-lg);
+        }
+
+        header {
+            background-color: rgba(18, 28, 48, 0.6);
+            border-left: 3px solid var(--green-dark);
+            padding: var(--space-md) 0;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            z-index: 50;
+            transition: all 0.5s ease;
+            backdrop-filter: blur(12px);
+            box-shadow: 0 5px 40px rgba(0,0,0,0.18);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        header.scroll {
+            background-color: rgba(9, 16, 31, 0.85);
+            padding: var(--space-xs) 0;
+            box-shadow: 0 5px 30px rgba(0,0,0,0.35);
+        }
+
+        .header-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 var(--space-md);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: var(--space-md);
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: var(--space-sm);
+        }
+
+        .logo-main {
+            font-size: 28px;
+            font-weight: 800;
+            color: var(--green-main);
+            text-shadow: 
+                0 0 12px var(--green-glow), 
+                0 0 30px rgba(44, 158, 94, 0.15); 
+            letter-spacing: 1.2px;
+            transition: transform 0.4s ease;
+            text-transform: capitalize;
+        }
+
+        header:hover .logo-main {
+            transform: scale(1.02);
+        }
+
+        .logo-tag {
+            font-size: 13px;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 2.2px;
+            font-weight: 600;
+            text-shadow: 0 0 10px rgba(0,0,0,0.5);
+        }
+
+        /* 移除多余导航后，仅保留logo区域，导航栏更极简 */
+        .nav-buttons {
+            display: none;
+        }
+
+        .hero-section {
+            padding: var(--space-xl) 0 var(--space-xl);
+            text-align: center;
+            background: linear-gradient(var(--bg-primary), var(--bg-tertiary));
+            margin-bottom: var(--space-xl);
+            position: relative;
+            overflow: hidden;
+            border-bottom: 1px solid rgba(44, 158, 94, 0.1);
+            width: 100%;
+            margin-top: 100px;
+        }
+
+        .title-wrapper {
+            display: flex;
+            flex-direction: column;
+            gap: 16px; /* 增大间距，突出标题 */
+            margin-bottom: var(--space-sm);
+            position: relative;
+        }
+
+        /* 英文标题超酷效果升级 */
+        .welcome-title {
+            font-size: 64px; /* 放大字体 */
+            color: var(--green-main);
+            text-transform: uppercase;
+            letter-spacing: 8px; /* 增大字间距，更有张力 */
+            text-shadow: 
+                0 0 20px var(--green-glow), 
+                0 0 50px rgba(44, 158, 94, 0.3),
+                0 0 80px rgba(44, 158, 94, 0.2);
+            animation: starPulse 3s infinite alternate, fadeInUp 1.2s ease-out, titleFloat 6s ease-in-out infinite alternate;
+            font-weight: 900;
+            position: relative;
+            /* 增加文字描边，更酷 */
+            -webkit-text-stroke: 0.5px rgba(255,255,255,0.2);
+        }
+
+        /* 中文标题超酷效果升级 */
+        .welcome-title-cn {
+            font-size: 42px; /* 大幅放大 */
+            color: var(--green-main);
+            font-weight: 900;
+            letter-spacing: 8px; /* 增大字间距 */
+            text-shadow: 
+                0 0 20px var(--green-glow), 
+                0 0 50px rgba(44, 158, 94, 0.35),
+                0 0 90px rgba(44, 158, 94, 0.25);
+            animation: starPulse 3s infinite alternate, fadeInUp 1.4s ease-out, titleFloat 6s ease-in-out 0.3s infinite alternate;
+            /* 中文描边 */
+            -webkit-text-stroke: 0.5px rgba(255,255,255,0.2);
+        }
+
+        /* 新增标题漂浮动画，更动感 */
+        @keyframes titleFloat {
+            0% { transform: translateY(0px); }
+            100% { transform: translateY(-8px); }
+        }
+
+        @keyframes starPulse {
+            from { 
+                text-shadow: 0 0 20px var(--green-glow), 0 0 50px rgba(44, 158, 94, 0.2), 0 0 80px rgba(44, 158, 94, 0.1);
+                -webkit-text-stroke: 0.5px rgba(255,255,255,0.1);
+            }
+            to { 
+                text-shadow: 0 0 30px var(--green-glow), 0 0 80px rgba(44, 158, 94, 0.4), 0 0 120px rgba(44, 158, 94, 0.2);
+                -webkit-text-stroke: 0.5px rgba(255,255,255,0.3);
+            }
+        }
+
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(40px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* 主标题样式 */
+        .main-title {
+            font-size: 36px;
+            color: var(--text-main);
+            margin-bottom: var(--space-sm);
+            font-weight: 900;
+            animation: fadeInUp 1.6s ease-out;
+            text-shadow: 0 2px 8px rgba(0,0,0,0.5);
+            line-height: 1.4;
+            max-width: 800px;
+            margin-left: auto;
+            margin-right: auto;
+            letter-spacing: 1px;
+        }
+
+        /* 副标题样式 */
+        .sub-title {
+            font-size: 20px;
+            color: var(--green-main);
+            margin-bottom: var(--space-md);
+            font-weight: 700;
+            animation: fadeInUp 1.8s ease-out;
+            text-shadow: 0 0 15px var(--green-glow);
+            line-height: 1.5;
+            max-width: 700px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .welcome-divider {
+            width: 300px; /* 加长分割线，更协调 */
+            height: 2px;
+            background: linear-gradient(90deg, transparent, var(--green-main), transparent);
+            margin: 0 auto var(--space-lg);
+            box-shadow: 0 0 15px var(--green-glow);
+            animation: dividerGlow 3s infinite alternate;
+        }
+
+        @keyframes dividerGlow {
+            from { box-shadow: 0 0 10px var(--green-glow); }
+            to { box-shadow: 0 0 25px rgba(44, 158, 94, 0.5); }
+        }
+
+        /* 核心文案样式优化 */
+        .welcome-text {
+            max-width: 900px; /* 同步加宽 */
+            margin: 0 auto var(--space-lg);
+            text-align: left;
+            font-size: 18px;
+            line-height: 2.1;
+            background-color: rgba(18, 28, 48, 0.4);
+            backdrop-filter: blur(8px);
+            padding: var(--space-lg);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow-soft);
+            animation: fadeInUp 1.8s ease-out;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .welcome-text::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, rgba(44, 158, 94, 0.03) 0%, rgba(26, 167, 155, 0.02) 100%);
+            pointer-events: none;
+        }
+
+        .welcome-text strong {
+            color: var(--green-main);
+            font-weight: 800;
+            font-size: 19px;
+            text-shadow: 0 0 10px var(--green-glow);
+        }
+
+        /* 今日任务板块样式升级 - 向两侧拓宽 */
+        .today-task {
+            max-width: 950px; /* 大幅加宽：从800px → 950px，接近视频宽度 */
+            width: 100%; /* 确保在小屏幕上占满宽度 */
+            margin: 0 auto var(--space-lg);
+            text-align: left;
+            font-size: 20px;
+            line-height: 2.2;
+            background-color: rgba(10, 17, 33, 0.85);
+            backdrop-filter: blur(12px);
+            padding: var(--space-lg); /* 保持原有内边距，不增加上下高度 */
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow-hard);
+            animation: fadeInUp 1.9s ease-out;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* 任务板块装饰性渐变层 */
+        .today-task::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, rgba(44, 158, 94, 0.05) 0%, rgba(26, 167, 155, 0.03) 100%);
+            pointer-events: none;
+        }
+
+        /* 任务板块顶部装饰条 */
+        .today-task::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: linear-gradient(90deg, var(--green-dark), var(--green-main), #1AA79B);
+            border-radius: var(--border-radius) var(--border-radius) 0 0;
+        }
+
+        .today-task h3 {
+            font-size: 28px;
+            color: var(--text-main);
+            font-weight: 800;
+            margin-bottom: var(--space-lg);
+            letter-spacing: 0.5px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .today-task h3::before {
+            content: '';
+            display: inline-block;
+            width: 5px;
+            height: 25px;
+            background-color: var(--green-main);
+            border-radius: 3px;
+            box-shadow: 0 0 10px var(--green-glow);
+        }
+
+        .today-task .task-title {
+            color: var(--green-light);
+            font-weight: 800;
+            font-size: 24px;
+            margin: var(--space-lg) 0 var(--space-md) 0;
+            letter-spacing: 0.3px;
+        }
+
+        .today-task .task-purpose,
+        .today-task .task-method {
+            margin-bottom: var(--space-lg);
+            padding: var(--space-md) var(--space-lg);
+            background-color: rgba(18, 28, 48, 0.4);
+            border-radius: 10px;
+            border-left: 3px solid var(--green-main);
+        }
+
+        .today-task .task-purpose strong,
+        .today-task .task-method strong {
+            color: var(--green-light);
+            font-weight: 800;
+            font-size: 22px;
+        }
+
+        /* ========== 核心优化：三大模块列表高级样式 ========== */
+        .today-task .module-list {
+            margin: var(--space-lg) 0;
+            padding: 0;
+            list-style: none;
+            display: grid; /* 网格布局更规整 */
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: var(--space-md);
+        }
+
+        .today-task .module-list li {
+            padding: var(--space-md);
+            background-color: rgba(7, 12, 25, 0.6);
+            border: 1px solid rgba(44, 158, 94, 0.15);
+            border-radius: 8px;
+            position: relative;
+            transition: all 0.3s ease;
+            overflow: hidden;
+        }
+
+        /* 模块项悬停效果 */
+        .today-task .module-list li:hover {
+            transform: translateY(-3px);
+            border-color: rgba(44, 158, 94, 0.3);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.2), 0 0 15px var(--green-glow);
+        }
+
+        /* 模块项左侧装饰线 */
+        .today-task .module-list li::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            height: 100%;
+            width: 3px;
+            background: linear-gradient(to bottom, var(--green-dark), var(--green-main), var(--green-light));
+            border-radius: 3px 0 0 3px;
+        }
+
+        /* 中文模块名 */
+        .today-task .module-list li .cn-name {
+            color: var(--text-main);
+            font-size: 22px;
+            font-weight: 800;
+            letter-spacing: 0.5px;
+            display: block;
+            margin-bottom: 8px;
+        }
+
+        /* 英文模块名 */
+        .today-task .module-list li .en-name {
+            color: var(--green-main);
+            font-size: 16px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            opacity: 0.8;
+            display: block;
+            text-shadow: 0 0 8px var(--green-glow);
+        }
+
+        .today-task .note-task {
+            padding: var(--space-lg);
+            background-color: rgba(44, 158, 94, 0.05);
+            border-radius: 10px;
+            border: 1px solid rgba(44, 158, 94, 0.1);
+            margin-top: var(--space-lg);
+            display: flex; /* 横向排列两个问题 */
+            flex-wrap: wrap;
+            gap: var(--space-md);
+        }
+
+        .today-task .note-task p {
+            margin-bottom: 0; /* 移除底部间距 */
+            padding-left: 10px;
+            font-size: 20px;
+            flex: 1; /* 均分宽度 */
+            min-width: 300px; /* 最小宽度 */
+        }
+
+        .video-container {
+            width: 100%;
+            max-width: 950px;
+            margin: 0 auto var(--space-lg);
+            border-radius: var(--border-radius);
+            overflow: hidden;
+            box-shadow: 0 0 30px var(--green-glow), 0 15px 40px rgba(0,0,0,0.3);
+            transform: translateY(0);
+            transition: transform 0.6s ease, box-shadow 0.6s ease;
+            animation: fadeInUp 2s ease-out;
+            background-color: var(--bg-tertiary);
+            border: 1px solid rgba(44, 158, 94, 0.1);
+        }
+
+        .video-container:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 15px 50px rgba(44, 158, 94, 0.25), 0 20px 60px rgba(0,0,0,0.4);
+        }
+
+        .video-iframe {
+            width: 100%;
+            height: 0;
+            padding-bottom: 56.25%;
+            position: relative;
+            border: none;
+        }
+
+        /* 新增：设置iframe的样式，使其占满容器 */
+        .video-iframe iframe {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+        }
+
+        .play-btn {
+            display: inline-block;
+            padding: var(--space-md) var(--space-lg);
+            background-color: var(--green-light);
+            color: #09101F !important;
+            font-weight: 800;
+            text-decoration: none;
+            border: none;
+            cursor: pointer;
+            transition: all 0.5s cubic-bezier(0.25, 1, 0.5, 1);
+            text-align: center;
+            transform: translateY(0);
+            box-shadow: 0 0 20px var(--green-glow), inset 0 1px 0 rgba(255,255,255,0.2);
+            border-radius: var(--border-radius);
+            text-transform: uppercase;
+            letter-spacing: 1.2px;
+            font-size: 18px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .play-btn::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            background: rgba(255,255,255,0.1);
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            transition: width 0.6s ease, height 0.6s ease;
+        }
+
+        .play-btn:hover::after {
+            width: 300px;
+            height: 300px;
+        }
+
+        .play-btn:hover {
+            background-color: #40B575;
+            transform: translateY(-3px) scale(1.02);
+            box-shadow: 0 0 30px rgba(44, 158, 94, 0.5), inset 0 1px 0 rgba(255,255,255,0.3);
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 14px 40px;
+            background-color: var(--green-light);
+            color: #09101F !important;
+            font-weight: 800;
+            text-decoration: none;
+            border: none;
+            cursor: pointer;
+            transition: all 0.5s cubic-bezier(0.25, 1, 0.5, 1);
+            text-align: center;
+            transform: translateY(0);
+            box-shadow: 0 0 15px var(--green-glow), inset 0 1px 0 rgba(255,255,255,0.2);
+            border-radius: var(--border-radius);
+            text-transform: uppercase;
+            letter-spacing: 1.2px;
+            font-size: 16px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn:hover {
+            background-color: #40B575;
+            transform: translateY(-3px) scale(1.02);
+            box-shadow: 0 0 25px rgba(44, 158, 94, 0.4);
+        }
+
+        .btn-secondary {
+            /* 换更醒目的颜色：青绿色，和主色区分但更亮眼 */
+            background-color: #1AA79B !important;
+            color: var(--text-main) !important;
+            box-shadow: 0 0 15px rgba(26, 167, 155, 0.3) !important;
+            border: 1px solid rgba(255,255,255,0.08) !important;
+        }
+
+        .btn-secondary:hover {
+            background-color: #1FC0B2 !important;
+            box-shadow: 0 0 25px rgba(26, 167, 155, 0.5) !important;
+        }
+
+        .welcome-buttons {
+            display: flex;
+            justify-content: center;
+            gap: var(--space-lg);
+            flex-wrap: wrap;
+            animation: fadeInUp 2.2s ease-out;
+            margin-top: var(--space-sm);
+        }
+
+        footer {
+            background: linear-gradient(var(--bg-tertiary), #050915);
+            border-top: 1px solid rgba(44, 158, 94, 0.15);
+            padding: var(--space-xl) 0;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 -10px 40px rgba(0,0,0,0.3);
+            width: 100%;
+            margin-top: var(--space-xl);
+        }
+
+        .footer-quote {
+            font-size: 22px;
+            color: var(--green-main);
+            font-weight: 800;
+            margin-bottom: var(--space-md);
+            max-width: 850px;
+            margin-left: auto;
+            margin-right: auto;
+            text-shadow: 0 0 12px var(--green-glow);
+            line-height: 2.1;
+            letter-spacing: 0.5px;
+        }
+
+        .footer-info {
+            font-size: 16px;
+            color: var(--text-muted);
+            margin-bottom: var(--space-lg);
+            max-width: 650px;
+            margin-left: auto;
+            margin-right: auto;
+            line-height: 1.9;
+            letter-spacing: 0.3px;
+        }
+
+        @media (max-width: 768px) {
+            .welcome-title { font-size: 42px; letter-spacing: 4px; }
+            .welcome-title-cn { font-size: 32px; letter-spacing: 4px; }
+            .main-title { font-size: 28px; }
+            .sub-title { font-size: 18px; }
+            .today-task h3 { font-size: 24px; }
+            .today-task .task-title { font-size: 22px; }
+            .today-task { 
+                font-size: 18px; 
+                max-width: 100%; /* 移动端占满宽度 */
+                padding: var(--space-md);
+            }
+            .today-task .task-purpose strong,
+            .today-task .task-method strong { font-size: 20px; }
+            .today-task .note-task strong { font-size: 20px; }
+            .today-task .note-task p { font-size: 18px; min-width: 100%; }
+            .today-task .module-list { 
+                grid-template-columns: 1fr; /* 移动端单列 */
+                gap: var(--space-sm);
+            }
+            .logo-main { font-size: 24px; }
+            .welcome-divider { width: 200px; }
+            .container { gap: var(--space-md); }
+            .welcome-text {
+                padding: var(--space-md);
+                font-size: 17px;
+                max-width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header id="header">
+        <div class="header-content">
+            <div class="logo">
+                <div class="logo-main">Movement people</div>
+                <div class="logo-tag">建造者法则</div>
+            </div>
+            <!-- 移除核心原则和联系我们导航按钮 -->
+        </div>
+    </header>
+
+    <section id="hero" class="hero-section">
+        <div class="container">
+            <div class="title-wrapper">
+                <h1 class="welcome-title">THE BUILDER'S CODE</h1>
+                <div class="welcome-title-cn">建造者法则</div>
+            </div>
+            
+            <div class="welcome-divider"></div>
+            
+            <!-- 新的标题组合 -->
+            <h2 class="main-title">90天，成为真正掌控生活的男人</h2>
+            <p class="sub-title">身体 · 专注力 · 关系，三大系统重建你的生活基础</p>
+            
+            <div class="video-container">
+                <div class="video-iframe">
+                    <!-- 替换为你的视频iframe -->
+                    <iframe src="https://player.xinpianchang.com/?aid=13583222&amp;mid=xv5YwjopAj1460PX" allowfullscreen="" allow="fullscreen" frameborder="0" style="border: medium;"></iframe>
+                </div>
+            </div>
+
+            <!-- 核心文案移到任务板块上方 -->
+            <div class="welcome-text">
+                <p>多数人的改变，总是在“想做”和“没做”的自我对抗中崩溃。</p>
+                <p><strong>建造者法则</strong> 不是一套理论，而是一套可落地的行动框架。</p>
+                <p>它帮你跳出内耗的循环，用结构化的行动，重建身心的秩序感和掌控感。</p>
+                <p>不用追求完美，不用焦虑坚持——<strong>开始，就是一切。</strong></p>
+            </div>
+
+            <!-- 今日任务板块 - 向两侧拓宽 -->
+            <div class="today-task">
+                <h3>今日任务</h3>
+                <div class="task-title">建造前的启动｜Pre-Build Activation：三大模块预热</div>
+                
+                <div class="task-purpose">
+                    <strong>目的：</strong>让你脑里形成三大模块概念，提前进入系统状态
+                </div>
+                
+                <div class="task-method">
+                    <strong>操作方法：</strong>
+                    <p>回顾视频里介绍的三大模块：</p>
+                    <ul class="module-list">
+                        <li>
+                            <span class="cn-name">身体铸造厂</span>
+                            <span class="en-name">The Body Foundry</span>
+                        </li>
+                        <li>
+                            <span class="cn-name">专注力锻造舱</span>
+                            <span class="en-name">Focus Forge</span>
+                        </li>
+                        <li>
+                            <span class="cn-name">关系系统工程</span>
+                            <span class="en-name">Relationship Systems</span>
+                        </li>
+                    </ul>
+                    <p>在笔记里写下两件事：</p>
+                </div>
+                
+                <div class="note-task">
+                    <p>1. 哪个模块你最期待？为什么？</p>
+                    <p>2. 哪个模块你觉得最困难？为什么？</p>
+                </div>
+            </div>
+
+            <div class="welcome-buttons">
+                <a href="#content" class="btn">观看建造者法则蓝图 →</a>
+            </div>
+        </div>
+    </section>
+
+    <footer>
+        <div class="container">
+            <div class="footer-quote">"你不是来学习的，你是来改变的。每一次行动，都让你更接近力量和掌控感。"</div>
+            <div class="footer-info">建造者法则 | 一套重建身心秩序的行动框架 | 禁止未经授权的内容分享</div>
+            <a href="#hero" class="btn btn-secondary">回到顶部 ↑</a>
+        </div>
+    </footer>
+
+    <script>
+        window.addEventListener('scroll', function() {
+            const header = document.getElementById('header');
+            if (window.scrollY > 50) {
+                header.classList.add('scroll');
+            } else {
+                header.classList.remove('scroll');
+            }
+        });
+    </script>
+</body>
+</html>
